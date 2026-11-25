@@ -62,7 +62,7 @@ export function AuthorizedShell() {
         breakpoint: 'sm',
         collapsed: { mobile: !opened },
       }}
-      padding="md"
+      padding="sm"
       styles={{
         main: {
           background:
@@ -123,7 +123,7 @@ export function AuthorizedShell() {
       </AppShell.Navbar>
 
       <AppShell.Main>
-        <Box maw={1100} mx="auto" w="100%">
+        <Box w="100%">
           <Outlet />
         </Box>
       </AppShell.Main>
