@@ -37,6 +37,7 @@ import {AddGrantApplicationModal} from '@/components/grants/AddGrantApplicationM
 import {GrantApplicationAssigneesModal} from '@/components/grants/GrantApplicationAssigneesModal';
 import {GrantApplicationDetailsModal} from '@/components/grants/GrantApplicationDetailsModal';
 import {UpdateGrantApplicationModal} from '@/components/grants/UpdateGrantApplicationModal';
+import {UpdateGrantApplicationStatusModal} from '@/components/grants/UpdateGrantApplicationStatusModal';
 import useDeleteGrantApplicationMutation from '@/core/hooks/grant/useDeleteGrantApplicationMutation';
 import {
 	formatStatusLabel,
@@ -213,6 +214,7 @@ export function GrantApplicationsList({
 }: GrantApplicationsListProps) {
 	const [selectedGrantId, setSelectedGrantId] = useState<string | null>(null);
 	const [editingGrantId, setEditingGrantId] = useState<string | null>(null);
+	const [statusGrantId, setStatusGrantId] = useState<string | null>(null);
 	const [assigneesGrantId, setAssigneesGrantId] = useState<string | null>(
 		null,
 	);
@@ -258,6 +260,13 @@ export function GrantApplicationsList({
 			grantApplications.find((grant) => grant.id === assigneesGrantId) ??
 			null,
 		[grantApplications, assigneesGrantId],
+	);
+
+	const statusGrant = useMemo(
+		() =>
+			grantApplications.find((grant) => grant.id === statusGrantId) ??
+			null,
+		[grantApplications, statusGrantId],
 	);
 
 	const hasActiveFilters =
@@ -545,7 +554,7 @@ export function GrantApplicationsList({
 									<Table.Th>Date added</Table.Th>
 									<Table.Th>Deadline</Table.Th>
 									<Table.Th
-										miw={120}
+										miw={170}
 										style={{whiteSpace: 'nowrap'}}
 									>
 										Status
@@ -607,19 +616,41 @@ export function GrantApplicationsList({
 												{formatDate(grant.deadline)}
 											</Text>
 										</Table.Td>
-										<Table.Td miw={120}>
-											<Badge
-												color={statusBadgeColor(
-													grant.status,
-												)}
-												variant='light'
-												tt='capitalize'
-												style={{whiteSpace: 'nowrap'}}
-											>
-												{formatStatusLabel(
-													grant.status,
-												)}
-											</Badge>
+										<Table.Td miw={170}>
+											<Group gap={6} wrap='nowrap'>
+												<Badge
+													color={statusBadgeColor(
+														grant.status,
+													)}
+													variant='light'
+													tt='capitalize'
+													style={{
+														whiteSpace: 'nowrap',
+													}}
+												>
+													{formatStatusLabel(
+														grant.status,
+													)}
+												</Badge>
+												<Tooltip label='Update status'>
+													<ActionIcon
+														size='sm'
+														variant='light'
+														color='blue'
+														radius='md'
+														aria-label={`Update status for ${grant.name}`}
+														onClick={() =>
+															setStatusGrantId(
+																grant.id,
+															)
+														}
+													>
+														<IconPencil
+															size={14}
+														/>
+													</ActionIcon>
+												</Tooltip>
+											</Group>
 										</Table.Td>
 										<Table.Td miw={110}>
 											<Badge color='teal' variant='light'>
@@ -721,6 +752,12 @@ export function GrantApplicationsList({
 				opened={Boolean(editingGrantId)}
 				grant={editingGrant}
 				onClose={() => setEditingGrantId(null)}
+			/>
+
+			<UpdateGrantApplicationStatusModal
+				opened={Boolean(statusGrantId)}
+				grant={statusGrant}
+				onClose={() => setStatusGrantId(null)}
 			/>
 
 			<GrantApplicationAssigneesModal
