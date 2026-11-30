@@ -10,8 +10,10 @@ import {
 	Group,
 	Loader,
 	Modal,
+	Pagination,
 	Paper,
 	Pill,
+	Select,
 	Stack,
 	Table,
 	Text,
@@ -100,6 +102,8 @@ const DEADLINE_FILTERS: {
 
 const chipIcon = <IconCheck size={14} stroke={2.5} />;
 
+const PAGE_SIZE_OPTIONS = ['10', '20', '50'] as const;
+
 function startOfDay(date: Date) {
 	return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
@@ -183,6 +187,11 @@ type GrantApplicationsListProps = {
 	emptyMessage?: string;
 	errorMessage?: string;
 	showAddGrant?: boolean;
+	currentPage?: number;
+	pageSize?: number;
+	totalPages?: number;
+	onPageChange?: (page: number) => void;
+	onPageSizeChange?: (pageSize: number) => void;
 };
 
 function formatDate(value?: string) {
@@ -211,6 +220,11 @@ export function GrantApplicationsList({
 	emptyMessage = 'No grant applications found yet.',
 	errorMessage = 'Could not load grant applications.',
 	showAddGrant = true,
+	currentPage = 1,
+	pageSize = 10,
+	totalPages = 1,
+	onPageChange,
+	onPageSizeChange,
 }: GrantApplicationsListProps) {
 	const [selectedGrantId, setSelectedGrantId] = useState<string | null>(null);
 	const [editingGrantId, setEditingGrantId] = useState<string | null>(null);
@@ -226,6 +240,8 @@ export function GrantApplicationsList({
 	const [deadlineFilter, setDeadlineFilter] =
 		useState<DeadlineFilter>('all');
 	const deleteMutation = useDeleteGrantApplicationMutation();
+	const showPagination = Boolean(onPageChange && onPageSizeChange);
+	const resolvedTotalPages = Math.max(1, totalPages);
 
 	const filteredGrantApplications = useMemo(
 		() =>
@@ -352,9 +368,12 @@ export function GrantApplicationsList({
 							<Chip.Group
 								multiple={false}
 								value={statusFilter}
-								onChange={(value) =>
-									setStatusFilter(value as StatusFilter)
-								}
+								onChange={(value) => {
+									setStatusFilter(value as StatusFilter);
+									if (currentPage !== 1) {
+										onPageChange?.(1);
+									}
+								}}
 							>
 								<Group gap={8} wrap='wrap'>
 									<Chip
@@ -396,9 +415,12 @@ export function GrantApplicationsList({
 						<Chip.Group
 							multiple={false}
 							value={deadlineFilter}
-							onChange={(value) =>
-								setDeadlineFilter(value as DeadlineFilter)
-							}
+							onChange={(value) => {
+								setDeadlineFilter(value as DeadlineFilter);
+								if (currentPage !== 1) {
+									onPageChange?.(1);
+								}
+							}}
 						>
 							<Group gap={8} wrap='wrap'>
 								{DEADLINE_FILTERS.map((option) => {
@@ -472,6 +494,9 @@ export function GrantApplicationsList({
 										onClick={() => {
 											setStatusFilter('all');
 											setDeadlineFilter('all');
+											if (currentPage !== 1) {
+												onPageChange?.(1);
+											}
 										}}
 									>
 										Clear all
@@ -528,6 +553,9 @@ export function GrantApplicationsList({
 								onClick={() => {
 									setStatusFilter('all');
 									setDeadlineFilter('all');
+									if (currentPage !== 1) {
+										onPageChange?.(1);
+									}
 								}}
 							>
 								Clear filters
@@ -739,6 +767,51 @@ export function GrantApplicationsList({
 							</Table.Tbody>
 						</Table>
 					</Table.ScrollContainer>
+				) : null}
+
+				{showPagination &&
+				!showInitialLoader &&
+				!isError &&
+				grantApplications.length > 0 ? (
+					<Group
+						justify='space-between'
+						align='center'
+						mt='md'
+						wrap='wrap'
+						gap='sm'
+					>
+						<Group gap='xs'>
+							<Text size='sm' c='dimmed'>
+								Rows per page
+							</Text>
+							<Select
+								aria-label='Rows per page'
+								data={[...PAGE_SIZE_OPTIONS]}
+								value={String(pageSize)}
+								onChange={(value) => {
+									if (!value) {
+										return;
+									}
+									onPageSizeChange?.(Number(value));
+								}}
+								allowDeselect={false}
+								w={84}
+								size='xs'
+							/>
+							<Text size='sm' c='dimmed'>
+								Page {currentPage} of {resolvedTotalPages}
+							</Text>
+						</Group>
+						<Pagination
+							total={resolvedTotalPages}
+							value={currentPage}
+							onChange={(page) => onPageChange?.(page)}
+							color='teal'
+							radius='md'
+							size='sm'
+							withEdges
+						/>
+					</Group>
 				) : null}
 			</Paper>
 

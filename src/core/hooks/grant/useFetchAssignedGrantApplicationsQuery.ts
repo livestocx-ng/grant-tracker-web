@@ -8,7 +8,7 @@ export default function useFetchAssignedGrantApplicationsQuery(payload: {
   pageSize?: number
 }) {
   const { authToken } = useAppContext()
-  const pageSize = payload.pageSize ?? 20
+  const pageSize = payload.pageSize ?? 10
 
   return useQuery({
     queryKey: [
