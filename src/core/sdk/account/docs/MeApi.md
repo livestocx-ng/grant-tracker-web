@@ -7,6 +7,7 @@ All URIs are relative to *https://infra-granttracker.livestocx.xyz*
 |[**accountControllerDeleteAccount**](#accountcontrollerdeleteaccount) | **DELETE** /v1/account/me/delete | |
 |[**accountControllerGetDetailedAccountInfo**](#accountcontrollergetdetailedaccountinfo) | **GET** /v1/account/me/detailed | |
 |[**accountControllerUpdateAccountPassword**](#accountcontrollerupdateaccountpassword) | **PATCH** /v1/account/me/update-password | |
+|[**accountControllerUpdateFcmToken**](#accountcontrollerupdatefcmtoken) | **PATCH** /v1/account/me/update-fcm-token | |
 |[**accountControllerUpdateProfileImage**](#accountcontrollerupdateprofileimage) | **PATCH** /v1/account/me/update-profile-image | |
 
 # **accountControllerDeleteAccount**
@@ -133,6 +134,58 @@ const { status, data } = await apiInstance.accountControllerUpdateAccountPasswor
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **updateAccountPasswordDTO** | **UpdateAccountPasswordDTO**|  | |
+
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: Not defined
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+|**500** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **accountControllerUpdateFcmToken**
+> accountControllerUpdateFcmToken(updateFCMTokenDTO)
+
+
+### Example
+
+```typescript
+import {
+    MeApi,
+    Configuration,
+    UpdateFCMTokenDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new MeApi(configuration);
+
+let updateFCMTokenDTO: UpdateFCMTokenDTO; //
+
+const { status, data } = await apiInstance.accountControllerUpdateFcmToken(
+    updateFCMTokenDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **updateFCMTokenDTO** | **UpdateFCMTokenDTO**|  | |
 
 
 ### Return type

@@ -6,15 +6,14 @@ common.ts
 configuration.ts
 docs/AccountApi.md
 docs/AccountInfo.md
-docs/ContactUsDTO.md
 docs/DeleteAccountDTO.md
 docs/FileUploadResult.md
 docs/ManageContactInfoApi.md
 docs/MeApi.md
-docs/SupportApi.md
 docs/UpdateAccountEmailDTO.md
 docs/UpdateAccountNameDTO.md
 docs/UpdateAccountPasswordDTO.md
+docs/UpdateFCMTokenDTO.md
 docs/UpdateProfileImageDTO.md
 docs/UploadApi.md
 git_push.sh

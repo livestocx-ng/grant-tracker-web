@@ -13,6 +13,7 @@ All URIs are relative to *https://infra-granttracker.livestocx.xyz*
 |[**grantControllerRemoveGrantApplication**](#grantcontrollerremovegrantapplication) | **DELETE** /v1/grant/grant/remove | |
 |[**grantControllerRemoveGrantApplicationAssignees**](#grantcontrollerremovegrantapplicationassignees) | **DELETE** /v1/grant/grant/remove-assignees | |
 |[**grantControllerUpdateGrantApplication**](#grantcontrollerupdategrantapplication) | **PATCH** /v1/grant/grant/update | |
+|[**grantControllerUpdateGrantApplicationName**](#grantcontrollerupdategrantapplicationname) | **PATCH** /v1/grant/grant/update-name | |
 |[**grantControllerUpdateGrantApplicationStatus**](#grantcontrollerupdategrantapplicationstatus) | **PATCH** /v1/grant/grant/update-status | |
 
 # **grantControllerAddGrantApplication**
@@ -459,6 +460,61 @@ const { status, data } = await apiInstance.grantControllerUpdateGrantApplication
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **updateGrantApplicationDto** | **UpdateGrantApplicationDto**|  | |
+| **grantApplicationId** | [**number**] | The ID of the grant application to update | defaults to undefined|
+
+
+### Return type
+
+**GrantApplicationInfo**
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+|**500** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **grantControllerUpdateGrantApplicationName**
+> GrantApplicationInfo grantControllerUpdateGrantApplicationName(updateGrantApplicationNameDto)
+
+
+### Example
+
+```typescript
+import {
+    GrantApi,
+    Configuration,
+    UpdateGrantApplicationNameDto
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new GrantApi(configuration);
+
+let grantApplicationId: number; //The ID of the grant application to update (default to undefined)
+let updateGrantApplicationNameDto: UpdateGrantApplicationNameDto; //
+
+const { status, data } = await apiInstance.grantControllerUpdateGrantApplicationName(
+    grantApplicationId,
+    updateGrantApplicationNameDto
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **updateGrantApplicationNameDto** | **UpdateGrantApplicationNameDto**|  | |
 | **grantApplicationId** | [**number**] | The ID of the grant application to update | defaults to undefined|
 
 

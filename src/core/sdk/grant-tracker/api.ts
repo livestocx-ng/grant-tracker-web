@@ -18,7 +18,7 @@ import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from './common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from './common';
 import type { RequestArgs } from './base';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
@@ -78,7 +78,7 @@ export const GrantApplicationInfoStatusEnum = {
     Completed: 'completed',
     Closed: 'closed',
     Cancelled: 'cancelled',
-    Rejected: 'rejected'
+    Rejected: 'rejected',
 } as const;
 
 export type GrantApplicationInfoStatusEnum = typeof GrantApplicationInfoStatusEnum[keyof typeof GrantApplicationInfoStatusEnum];
@@ -92,6 +92,12 @@ export interface UpdateGrantApplicationDto {
      * The deadline of the grant application
      */
     'deadline'?: string;
+}
+export interface UpdateGrantApplicationNameDto {
+    /**
+     * The name of the grant application
+     */
+    'name': string;
 }
 
 /**
@@ -124,9 +130,8 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -174,8 +179,8 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['grantApplicationId'] = grantApplicationId;
             }
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -207,8 +212,8 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -254,8 +259,8 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['pageSize'] = pageSize;
             }
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -301,8 +306,8 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['pageSize'] = pageSize;
             }
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -341,8 +346,8 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['grantApplicationId'] = grantApplicationId;
             }
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -381,8 +386,8 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['grantApplicationId'] = grantApplicationId;
             }
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -428,8 +433,8 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['grantApplicationId'] = grantApplicationId;
             }
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -471,14 +476,58 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['grantApplicationId'] = grantApplicationId;
             }
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(updateGrantApplicationDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {number} grantApplicationId The ID of the grant application to update
+         * @param {UpdateGrantApplicationNameDto} updateGrantApplicationNameDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        grantControllerUpdateGrantApplicationName: async (grantApplicationId: number, updateGrantApplicationNameDto: UpdateGrantApplicationNameDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'grantApplicationId' is not null or undefined
+            assertParamExists('grantControllerUpdateGrantApplicationName', 'grantApplicationId', grantApplicationId)
+            // verify required parameter 'updateGrantApplicationNameDto' is not null or undefined
+            assertParamExists('grantControllerUpdateGrantApplicationName', 'updateGrantApplicationNameDto', updateGrantApplicationNameDto)
+            const localVarPath = `/v1/grant/grant/update-name`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (grantApplicationId !== undefined) {
+                localVarQueryParameter['grantApplicationId'] = grantApplicationId;
+            }
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateGrantApplicationNameDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -521,8 +570,8 @@ export const GrantApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['grantApplicationId'] = grantApplicationId;
             }
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -655,6 +704,19 @@ export const GrantApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @param {number} grantApplicationId The ID of the grant application to update
+         * @param {UpdateGrantApplicationNameDto} updateGrantApplicationNameDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async grantControllerUpdateGrantApplicationName(grantApplicationId: number, updateGrantApplicationNameDto: UpdateGrantApplicationNameDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GrantApplicationInfo>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.grantControllerUpdateGrantApplicationName(grantApplicationId, updateGrantApplicationNameDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GrantApi.grantControllerUpdateGrantApplicationName']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {GrantControllerUpdateGrantApplicationStatusStatusEnum} status The status of the grant application to update
          * @param {number} grantApplicationId The ID of the grant application to update
          * @param {*} [options] Override http request option.
@@ -759,6 +821,16 @@ export const GrantApiFactory = function (configuration?: Configuration, basePath
          */
         grantControllerUpdateGrantApplication(grantApplicationId: number, updateGrantApplicationDto: UpdateGrantApplicationDto, options?: RawAxiosRequestConfig): AxiosPromise<GrantApplicationInfo> {
             return localVarFp.grantControllerUpdateGrantApplication(grantApplicationId, updateGrantApplicationDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {number} grantApplicationId The ID of the grant application to update
+         * @param {UpdateGrantApplicationNameDto} updateGrantApplicationNameDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        grantControllerUpdateGrantApplicationName(grantApplicationId: number, updateGrantApplicationNameDto: UpdateGrantApplicationNameDto, options?: RawAxiosRequestConfig): AxiosPromise<GrantApplicationInfo> {
+            return localVarFp.grantControllerUpdateGrantApplicationName(grantApplicationId, updateGrantApplicationNameDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -873,6 +945,17 @@ export class GrantApi extends BaseAPI {
 
     /**
      * 
+     * @param {number} grantApplicationId The ID of the grant application to update
+     * @param {UpdateGrantApplicationNameDto} updateGrantApplicationNameDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public grantControllerUpdateGrantApplicationName(grantApplicationId: number, updateGrantApplicationNameDto: UpdateGrantApplicationNameDto, options?: RawAxiosRequestConfig) {
+        return GrantApiFp(this.configuration).grantControllerUpdateGrantApplicationName(grantApplicationId, updateGrantApplicationNameDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @param {GrantControllerUpdateGrantApplicationStatusStatusEnum} status The status of the grant application to update
      * @param {number} grantApplicationId The ID of the grant application to update
      * @param {*} [options] Override http request option.
@@ -890,7 +973,7 @@ export const GrantControllerUpdateGrantApplicationStatusStatusEnum = {
     Completed: 'completed',
     Closed: 'closed',
     Cancelled: 'cancelled',
-    Rejected: 'rejected'
+    Rejected: 'rejected',
 } as const;
 export type GrantControllerUpdateGrantApplicationStatusStatusEnum = typeof GrantControllerUpdateGrantApplicationStatusStatusEnum[keyof typeof GrantControllerUpdateGrantApplicationStatusStatusEnum];
 

@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {useMemo, useRef, useState} from 'react';
 import {
 	ActionIcon,
 	Anchor,
@@ -17,6 +17,7 @@ import {
 	Stack,
 	Table,
 	Text,
+	TextInput,
 	Title,
 	Tooltip,
 } from '@mantine/core';
@@ -41,6 +42,7 @@ import {GrantApplicationDetailsModal} from '@/components/grants/GrantApplication
 import {UpdateGrantApplicationModal} from '@/components/grants/UpdateGrantApplicationModal';
 import {UpdateGrantApplicationStatusModal} from '@/components/grants/UpdateGrantApplicationStatusModal';
 import useDeleteGrantApplicationMutation from '@/core/hooks/grant/useDeleteGrantApplicationMutation';
+import useUpdateGrantApplicationNameMutation from '@/core/hooks/grant/useUpdateGrantApplicationNameMutation';
 import {
 	formatStatusLabel,
 	GRANT_STATUS_OPTIONS,
@@ -228,6 +230,9 @@ export function GrantApplicationsList({
 }: GrantApplicationsListProps) {
 	const [selectedGrantId, setSelectedGrantId] = useState<string | null>(null);
 	const [editingGrantId, setEditingGrantId] = useState<string | null>(null);
+	const [renamingGrantId, setRenamingGrantId] = useState<string | null>(null);
+	const [renamingName, setRenamingName] = useState('');
+	const skipRenameSaveRef = useRef(false);
 	const [statusGrantId, setStatusGrantId] = useState<string | null>(null);
 	const [assigneesGrantId, setAssigneesGrantId] = useState<string | null>(
 		null,
@@ -240,6 +245,7 @@ export function GrantApplicationsList({
 	const [deadlineFilter, setDeadlineFilter] =
 		useState<DeadlineFilter>('all');
 	const deleteMutation = useDeleteGrantApplicationMutation();
+	const updateNameMutation = useUpdateGrantApplicationNameMutation();
 	const showPagination = Boolean(onPageChange && onPageSizeChange);
 	const resolvedTotalPages = Math.max(1, totalPages);
 
@@ -320,6 +326,57 @@ export function GrantApplicationsList({
 					if (editingGrantId === deleteTarget.id) {
 						setEditingGrantId(null);
 					}
+					if (renamingGrantId === deleteTarget.id) {
+						setRenamingGrantId(null);
+						setRenamingName('');
+					}
+				},
+			},
+		);
+	}
+
+	function startRenaming(grant: GrantApplicationInfo) {
+		if (updateNameMutation.isPending) {
+			return;
+		}
+
+		skipRenameSaveRef.current = false;
+		setRenamingGrantId(grant.id);
+		setRenamingName(grant.name);
+	}
+
+	function cancelRenaming() {
+		setRenamingGrantId(null);
+		setRenamingName('');
+	}
+
+	function saveRenaming(grant: GrantApplicationInfo) {
+		if (skipRenameSaveRef.current) {
+			skipRenameSaveRef.current = false;
+			cancelRenaming();
+			return;
+		}
+
+		const nextName = renamingName.trim();
+		if (!nextName || nextName === grant.name) {
+			cancelRenaming();
+			return;
+		}
+
+		const grantApplicationId = Number(grant.id);
+		if (!Number.isFinite(grantApplicationId)) {
+			cancelRenaming();
+			return;
+		}
+
+		updateNameMutation.mutate(
+			{
+				grantApplicationId,
+				values: {name: nextName},
+			},
+			{
+				onSuccess: () => {
+					cancelRenaming();
 				},
 			},
 		);
@@ -605,9 +662,69 @@ export function GrantApplicationsList({
 											</Text>
 										</Table.Td>
 										<Table.Td>
-											<Text size='sm' fw={600}>
-												{grant.name}
-											</Text>
+											{renamingGrantId === grant.id ? (
+												<TextInput
+													size='sm'
+													radius={0}
+													value={renamingName}
+													onChange={(event) =>
+														setRenamingName(
+															event.currentTarget
+																.value,
+														)
+													}
+													onBlur={() =>
+														saveRenaming(grant)
+													}
+													onKeyDown={(event) => {
+														if (
+															event.key ===
+															'Enter'
+														) {
+															event.preventDefault();
+															event.currentTarget.blur();
+														}
+														if (
+															event.key ===
+															'Escape'
+														) {
+															event.preventDefault();
+															skipRenameSaveRef.current =
+																true;
+															event.currentTarget.blur();
+														}
+													}}
+													disabled={
+														updateNameMutation.isPending
+													}
+													autoFocus
+													aria-label={`Rename ${grant.name}`}
+													styles={{
+														input: {
+															border: 'none',
+															borderBottom:
+																'1px solid var(--mantine-color-gray-4)',
+															borderRadius: 0,
+															paddingInline: 0,
+															backgroundColor:
+																'transparent',
+														},
+													}}
+												/>
+											) : (
+												<Text
+													size='sm'
+													fw={600}
+													style={{
+														cursor: 'text',
+													}}
+													onClick={() =>
+														startRenaming(grant)
+													}
+												>
+													{grant.name}
+												</Text>
+											)}
 										</Table.Td>
 										<Table.Td miw={120}>
 											<Anchor

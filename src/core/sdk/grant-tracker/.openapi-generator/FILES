@@ -10,5 +10,6 @@ docs/GrantApi.md
 docs/GrantApplicationAssigneeInfo.md
 docs/GrantApplicationInfo.md
 docs/UpdateGrantApplicationDto.md
+docs/UpdateGrantApplicationNameDto.md
 git_push.sh
 index.ts

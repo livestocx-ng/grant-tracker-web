@@ -7,6 +7,7 @@ All URIs are relative to *https://infra-granttracker.livestocx.xyz*
 |[**authAdminControllerBlockUserAccount**](#authadmincontrollerblockuseraccount) | **PATCH** /v1/auth/admin/block-user | |
 |[**authAdminControllerCreateUserAccount**](#authadmincontrollercreateuseraccount) | **POST** /v1/auth/admin/add-user | |
 |[**authAdminControllerDeleteUserAccount**](#authadmincontrollerdeleteuseraccount) | **DELETE** /v1/auth/admin/delete-user | |
+|[**authAdminControllerTestPushNotification**](#authadmincontrollertestpushnotification) | **POST** /v1/auth/admin/test-push-notification | |
 |[**authAdminControllerUpdateUserPassword**](#authadmincontrollerupdateuserpassword) | **PATCH** /v1/auth/admin/update-user-password | |
 
 # **authAdminControllerBlockUserAccount**
@@ -142,6 +143,57 @@ const { status, data } = await apiInstance.authAdminControllerDeleteUserAccount(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **email** | [**string**] |  | defaults to undefined|
+
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: Not defined
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+|**409** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **authAdminControllerTestPushNotification**
+> authAdminControllerTestPushNotification()
+
+
+### Example
+
+```typescript
+import {
+    AuthAdminApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AuthAdminApi(configuration);
+
+let token: string; // (default to undefined)
+
+const { status, data } = await apiInstance.authAdminControllerTestPushNotification(
+    token
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **token** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
